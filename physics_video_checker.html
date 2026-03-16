@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Physics Video Checker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f5f5f3;
+      color: #1a1a18;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      background: #ebebea;
+      border: 1.5px dashed #bbb;
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .dropzone .icon { font-size: 28px; margin-bottom: 8px; }
+    .dropzone p { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+    .dropzone span { font-size: 13px; color: #888; }
+
+    /* Buttons */
+    button {
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 8px;
+      border: 0.5px solid #ccc;
+      background: #fff;
+      color: #1a1a18;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #f0f0ee; }
+    button.full { width: 100%; margin-bottom: 1.5rem; }
+
+    select {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 12px;
+      font-size: 14px;
+      border-radius: 8px;
+      border: 0.5px solid #ccc;
+      background: #fff;
+      color: #1a1a18;
+    }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .row button { flex: 1; min-width: 120px; }
+
+    /* Section label */
+    .section-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+    .section-desc {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 12px;
+    }
+
+    /* Tags */
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+    .tag-blue   { background: #E6F1FB; color: #0C447C; }
+    .tag-green  { background: #EAF3DE; color: #27500A; }
+    .tag-red    { background: #FCEBEB; color: #791F1F; }
+    .tag-teal   { background: #E1F5EE; color: #085041; }
+    .tag-purple { background: #EEEDFE; color: #3C3489; }
+    .tag-amber  { background: #FAEEDA; color: #633806; }
+
+    /* Cards */
+    .card {
+      background: #fff;
+      border: 0.5px solid #ddd;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1a1a18;
+      margin-bottom: 4px;
+    }
+    .card-body {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.6;
+    }
+    .card-meta {
+      text-align: right;
+      min-width: 80px;
+    }
+    .card-meta-label { font-size: 11px; color: #888; margin-bottom: 2px; }
+    .card-meta-value { font-size: 16px; font-weight: 500; color: #1a1a18; }
+
+    .card-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Anomaly cards */
+    .anomaly-fail-high  { border-color: #E24B4A; }
+    .anomaly-fail-med   { border-color: #EF9F27; }
+    .anomaly-pass       { border-color: #ddd; }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .badge-red    { background: #FCEBEB; color: #A32D2D; }
+    .badge-amber  { background: #FAEEDA; color: #633806; }
+    .badge-green  { background: #EAF3DE; color: #27500A; }
+
+    .timestamp { font-size: 13px; color: #888; }
+
+    .small-btn {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      border: 0.5px solid #ccc;
+      background: transparent;
+      color: #1a1a18;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .surface-card {
+      background: #ebebea;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+    }
+
+    /* Hidden by default */
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Physics video checker</h1>
+  <p class="subtitle">Analyzes video for physical plausibility — not AI detection, but real-world physics violations.</p>
+
+  <!-- STEP 1 -->
+  <div id="step1">
+    <div class="dropzone">
+      <div class="icon">▶️</div>
+      <p>Drop a video to analyze</p>
+      <span>The app will detect objects and environments before doing any checks</span>
+    </div>
+    <div class="row">
+      <button onclick="startAnalysis()">▶ Run demo analysis</button>
+      <select id="checkMode">
+        <option>All physics checks</option>
+        <option>Motion only</option>
+        <option>Gravity only</option>
+        <option>Light &amp; shadow</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div id="step2" class="hidden">
+    <p class="section-label">Step 1 — scene detection</p>
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <div class="tags">
+        <span class="tag tag-blue">outdoor scene</span>
+        <span class="tag tag-blue">1 human subject</span>
+        <span class="tag tag-blue">rigid object (car)</span>
+        <span class="tag tag-blue">liquid present</span>
+        <span class="tag tag-blue">daytime lighting</span>
+        <span class="tag tag-green">apparent altitude: ground level</span>
+        <span class="tag tag-green">estimated location: temperate climate</span>
+      </div>
+    </div>
+
+    <p class="section-label">Step 2 — applicable physical forces</p>
+    <p class="section-desc">Based on the detected scene, these are all the forces that apply. Each will be used as a baseline for the anomaly check.</p>
+
+    <!-- Gravity -->
+    <div class="card">
+      <div class="card-header">
+        <div style="flex:1;">
+          <div class="card-row">
+            <span class="card-title">Gravity</span>
+            <span class="badge badge-red">always active</span>
+          </div>
+          <p class="card-body">9.81 m/s² downward. All unsupported objects must accelerate toward ground. Applies to person, car, and liquid.</p>
+        </div>
+        <div class="card-meta">
+          <p class="card-meta-label">expected fall angle</p>
+          <p class="card-meta-value">90°</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Air resistance -->
+    <div class="card">
+      <div class="card-header">
+        <div style="flex:1;">
+          <div class="card-row">
+            <span class="card-title">Air resistance (drag)</span>
+            <span class="badge" style="background:#E1F5EE; color:#085041;">velocity dependent</span>
+          </div>
+          <p class="card-body">Increases with speed squared. At ground level, air density ≈ 1.225 kg/m³. Affects trajectory curve of thrown or falling objects and terminal velocity.</p>
+        </div>
+        <div class="card-meta">
+          <p class="card-meta-label">terminal velocity (human)</p>
+          <p class="card-meta-value">~56 m/s</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fall angle -->
+    <div class="card">
+      <div class="card-header">
+        <div style="flex:1;">
+          <div class="card-row">
+            <span class="card-title">Approximate fall angle</span>
+            <span class="badge" style="background:#EEEDFE; color:#3C3489;">trajectory</span>
+          </div>
+          <p class="card-body">Depends on initial horizontal velocity. Pure free-fall = 90°. Thrown at 45° with no drag = equal range and height. Any detected trajectory outside the plausible envelope is flagged.</p>
+        </div>
+        <div class="card-meta">
+          <p class="card-meta-label">plausible range</p>
+          <p class="card-meta-value">15°–90°</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inertia -->
+    <div class="card">
+      <div class="card-header">
+        <div style="flex:1;">
+          <div class="card-row">
+            <span class="card-title">Inertia &amp; momentum</span>
+            <span class="badge badge-amber">mass dependent</span>
+          </div>
+          <p class="card-body">Objects resist changes in motion. Heavier objects (car ~1,400 kg) require far more force to accelerate or stop than lighter ones. Sudden stops or starts without visible force are suspicious.</p>
+        </div>
+        <div class="card-meta">
+          <p class="card-meta-label">car stop distance at 60 km/h</p>
+          <p class="card-meta-value">≥ 25 m</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fluid dynamics -->
+    <div class="card">
+      <div class="card-header">
+        <div style="flex:1;">
+          <div class="card-row">
+            <span class="card-title">Fluid dynamics (liquid)</span>
+            <span class="badge" style="background:#E1F5EE; color:#085041;">surface &amp; flow</span>
+          </div>
+          <p class="card-body">Water flows downhill under gravity, forms concave meniscus in containers, and splashes follow ballistic arcs. Upward flow requires a pressure differential — if none is visible, it's a flag.</p>
+        </div>
+        <div class="card-meta">
+          <p class="card-meta-label">flow direction</p>
+          <p class="card-meta-value">downward</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Light & shadow -->
+    <div class="card">
+      <div class="card-header">
+        <div style="flex:1;">
+          <div class="card-row">
+            <span class="card-title">Light &amp; shadow geometry</span>
+            <span class="badge badge-amber">optical</span>
+          </div>
+          <p class="card-body">All shadows in the same scene must share a single light source direction. Shadow length and angle must be consistent across all objects in the same frame.</p>
+        </div>
+        <div class="card-meta">
+          <p class="card-meta-label">max allowed variance</p>
+          <p class="card-meta-value">± 5°</p>
+        </div>
+      </div>
+    </div>
+
+    <button class="full" onclick="runCheck()">Run anomaly check against these forces ↓</button>
+  </div>
+
+  <!-- STEP 3 -->
+  <div id="step3" class="hidden">
+    <p class="section-label">Step 3 — anomalies vs expected physics</p>
+
+    <!-- Fail: inertia -->
+    <div class="card anomaly-fail-high">
+      <div class="card-row">
+        <span class="badge badge-red">FAILS: inertia &amp; momentum</span>
+        <span class="timestamp">0:04–0:07</span>
+      </div>
+      <p class="card-body">Car decelerates from ~120 km/h to 0 in under 2 frames (~0.06 s). Required deceleration: ~556 m/s² (56g). Physics baseline says minimum stop distance at this speed is 90 m.</p>
+      <button class="small-btn">Explain the math</button>
+    </div>
+
+    <!-- Fail: shadow -->
+    <div class="card anomaly-fail-med">
+      <div class="card-row">
+        <span class="badge badge-amber">FAILS: light &amp; shadow geometry</span>
+        <span class="timestamp">0:11–0:18</span>
+      </div>
+      <p class="card-body">Person's shadow angle: 42° NW. Car's shadow angle: 38° NE. Difference of ~80° far exceeds the ±5° tolerance — indicates two different light sources, likely composited footage.</p>
+      <button class="small-btn">Explain the math</button>
+    </div>
+
+    <!-- Fail: fluid -->
+    <div class="card anomaly-fail-med">
+      <div class="card-row">
+        <span class="badge badge-amber">FAILS: fluid dynamics</span>
+        <span class="timestamp">0:22–0:25</span>
+      </div>
+      <p class="card-body">Liquid flows upward at ~1.2 m/s with no visible pump, container, or pressure source. Violates gravity baseline (flow direction: downward) and exceeds any plausible capillary action by ~10,000×.</p>
+      <button class="small-btn">Explain the math</button>
+    </div>
+
+    <!-- Pass: gravity -->
+    <div class="card anomaly-pass">
+      <div class="card-row">
+        <span class="badge badge-green">PASSES: gravity &amp; fall angle</span>
+      </div>
+      <p class="card-body">All falling objects follow trajectories within the 15°–90° plausible envelope. No violations of 9.81 m/s² acceleration detected.</p>
+    </div>
+
+    <!-- Pass: air resistance -->
+    <div class="card anomaly-pass">
+      <div class="card-row">
+        <span class="badge badge-green">PASSES: air resistance</span>
+      </div>
+      <p class="card-body">Trajectory curves and terminal velocity of all detected objects are consistent with ground-level air density. No violations.</p>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  function startAnalysis() {
+    document.getElementById('step1').classList.add('hidden');
+    document.getElementById('step2').classList.remove('hidden');
+    document.getElementById('step2').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function runCheck() {
+    document.getElementById('step3').classList.remove('hidden');
+    document.getElementById('step3').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+# .github/workflows/ci.yml
+# Runs on every push to any branch.
+# All tests must pass before code can be merged to main.
+
+name: Run tests
+
+on:
+  push:
+    branches: ['*']
+  pull_request:
+    branches: ['*']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      redis:
+        image: redis:alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: pytest tests/test_unit.py -v
+
+      - name: Run API tests
+        run: pytest tests/test_api.py -v
+
+      - name: Run scaling tests
+        run: pytest tests/test_scaling.py -v
+
+      - name: Run full suite with coverage
+        run: |
+          pip install pytest-cov
+          pytest tests/ --cov=. --cov-report=term-missing --cov-fail-under=80
